@@ -1,0 +1,52 @@
+package com.arthur.cleanentry.auth;
+
+import com.arthur.cleanentry.auth.dto.RegisterRequest;
+import com.arthur.cleanentry.auth.dto.RegisterResponse;
+import com.arthur.cleanentry.auth.exception.EmailAlreadyExistsException;
+import com.arthur.cleanentry.auth.exception.PasswordTooLongException;
+import com.arthur.cleanentry.user.User;
+import com.arthur.cleanentry.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional
+    public RegisterResponse register(RegisterRequest request) {
+
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+
+        if (userRepository.existsByEmail(email)) {
+            throw new EmailAlreadyExistsException();
+        }
+
+        // BCrypt suporta senhas de até 72 bytes, não necessariamente 72 caracteres
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new PasswordTooLongException();
+        }
+
+        User user = new User();
+
+        user.setName(request.name().trim());
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(request.password()));
+
+        User savedUser = userRepository.save(user);
+
+        return new RegisterResponse(
+                savedUser.getId(),
+                savedUser.getName(),
+                savedUser.getEmail()
+        );
+    }
+}
