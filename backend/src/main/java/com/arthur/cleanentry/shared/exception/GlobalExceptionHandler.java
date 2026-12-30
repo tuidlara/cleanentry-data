@@ -1,6 +1,7 @@
 package com.arthur.cleanentry.shared.exception;
 
 import com.arthur.cleanentry.auth.exception.EmailAlreadyExistsException;
+import com.arthur.cleanentry.auth.exception.InvalidCredentialsException;
 import com.arthur.cleanentry.auth.exception.PasswordTooLongException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -27,6 +28,14 @@ public class GlobalExceptionHandler {
 
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials(InvalidCredentialsException ex) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
                 ex.getMessage()
         );
     }

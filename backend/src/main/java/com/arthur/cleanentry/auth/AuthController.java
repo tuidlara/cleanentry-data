@@ -1,5 +1,7 @@
 package com.arthur.cleanentry.auth;
 
+import com.arthur.cleanentry.auth.dto.LoginRequest;
+import com.arthur.cleanentry.auth.dto.LoginResponse;
 import com.arthur.cleanentry.auth.dto.RegisterRequest;
 import com.arthur.cleanentry.auth.dto.RegisterResponse;
 import jakarta.validation.Valid;
@@ -20,5 +22,10 @@ public class AuthController {
             @Valid @RequestBody RegisterRequest request) {
 
         return authService.register(request);
+    }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }
